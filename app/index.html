@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Particle Gravity Playground</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="playground"></canvas>
+
+    <div id="hud" aria-live="polite">
+      <span><span id="particle-count">0</span> particles</span>
+      <span class="sep">·</span>
+      <span><span id="fps">0</span> FPS</span>
+      <span class="sep">·</span>
+      <span id="status">running</span>
+    </div>
+
+    <div id="help">
+      <kbd>click</kbd> spawn
+      <kbd>space</kbd> pause
+      <kbd>r</kbd> reset
+      <kbd>c</kbd> clear trails
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
