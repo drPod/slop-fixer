@@ -1,93 +1,107 @@
 # slop-fixer
 
-A CS workshop. There is a broken interactive particle gravity playground in `app/`. Your job is to fix it.
+A CS workshop. You fix broken web apps using [Claude Code](https://claude.com/claude-code) driving [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp).
 
-The catch: **`app/script.js` was not written by a human**. It was generated in one shot by [`qwen2.5-coder:14b`](https://ollama.com/library/qwen2.5-coder) running locally via Ollama, and committed as-is without anyone reviewing it. Real, unedited model output — the kind of code you will meet in the wild every day for the rest of your career. The HTML and CSS around it are hand-written scaffolding so you can focus on the interesting bugs (the physics, the event loop, the state).
+Every `script.js` in this repo was generated in one shot by [`qwen2.5-coder:14b`](https://ollama.com/library/qwen2.5-coder) running locally via Ollama, and committed **without human review**. Real, unedited model output. The HTML and CSS around each app are hand-written scaffolding so bugs stay concentrated in the JavaScript where the interesting debugging lives.
 
-You will debug it with [Claude Code](https://claude.com/claude-code) driving [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp). Claude reads the console, takes screenshots, inspects the DOM, runs code in the page. You read the diff, decide, and log what happened.
+## The pitch
 
-## What the app is supposed to do
+"Fix a model's bugs" sounds trivial until you try it on something real. The whole point of the workshop is to feel the gap between:
 
-- A full-window canvas.
-- Click to spawn particles.
-- The mouse acts as a gravity well; particles also attract each other.
-- Particles leave fading motion trails.
-- HUD shows particle count and FPS.
-- Keyboard: `Space` pauses, `R` resets, `C` clears trails.
-- Close-enough particles merge into one heavier particle.
+- **Reading the code and reasoning about it** — fine for tiny scripts.
+- **Driving the running app from the browser side** (screenshots, console, DOM, page-evaluate) — what you need once the code is big enough that nobody can hold it all in their head at once.
 
-What the app actually does right now is whatever `qwen2.5-coder:14b` felt like producing. Probably not all of the above. Possibly none of it.
+Challenge 1 is the "wow, Claude one-shots it" demo. Challenges 2 and 3 are where the devtools loop starts earning its keep.
 
 ## Prerequisites
 
 - macOS, Linux, or WSL.
 - Node.js 20+ (`node --version`).
 - Google Chrome.
-- [Claude Code](https://claude.com/claude-code) installed and authenticated (`claude --version`).
-- Optional, for regenerating fresh slop: [Ollama](https://ollama.com) with the model pulled (`ollama pull qwen2.5-coder:14b`).
+- [Claude Code](https://claude.com/claude-code) installed and logged in (`claude --version`).
+- Optional, for regenerating: [Ollama](https://ollama.com) with `ollama pull qwen2.5-coder:14b` (~9 GB).
 
-## Setup
+## Challenges
+
+| # | Project | Size | What makes it hard |
+|---|---------|------|--------------------|
+| [01](./challenges/01-particle-gravity/) | Particle gravity playground | ~160 LOC | Warm-up. Mostly visual/canvas bugs. |
+| [02](./challenges/02-kanban/) | Drag-and-drop Kanban board | ~400 LOC | Event plumbing, focus, localStorage, DnD. |
+| [03](./challenges/03-asteroids/) | Asteroids-style arcade game | ~800 LOC | Game state, collision math, audio lifecycle, input. |
+
+Start with 01. Don't skip.
+
+## How to run a challenge
+
+Each challenge lives in `challenges/<NN>-<name>/` and is completely self-contained.
 
 ```sh
-# 1. Clone this repo and cd in.
-git clone <this-repo> slop-fixer && cd slop-fixer
+# In one terminal, serve the challenge's app folder:
+npx serve challenges/01-particle-gravity/app
 
-# 2. Serve the app. In one terminal:
-npx serve app
-# Then open the URL it prints (usually http://localhost:3000) in Chrome.
-
-# 3. Start Claude Code in another terminal, in the repo root:
+# In another terminal at the repo root, start Claude Code:
 claude
 ```
 
-The first time you run Claude Code in this repo it will pick up `.mcp.json` and ask whether to enable `chrome-devtools-mcp`. Say yes.
+The first time Claude Code runs in this repo it will pick up `.mcp.json` and ask whether to enable `chrome-devtools-mcp`. Say yes. From then on, every Claude conversation in this repo has the Chrome-DevTools tools available.
+
+Doing two challenges in the same afternoon? Serve each on a different port: `npx serve challenges/02-kanban/app -l 3001`.
 
 ## How to work
 
-Talk to Claude like you would talk to a pair programmer who can see your browser.
+Treat Claude like a pair programmer who can see your browser. **Don't ask it to "fix the app"**. Give it the smallest reproducible symptom you observed and make it investigate from the browser side before suggesting a change:
 
-- "The app is blank, can you look at the console?"
-- "Take a screenshot of the canvas and tell me what you see."
-- "Try clicking in the middle of the canvas and check if any particles appeared."
-- "Evaluate `window.particles?.length` in the page and tell me what it returns."
+- "The card count in the header says 0 after I added three cards. Take a screenshot and check `document.getElementById('card-count').textContent`."
+- "When I press `R`, nothing happens. Look at the console when I press it."
+- "The ship fires 30 bullets per second. Read the keydown handler and evaluate `document.activeElement`."
 
-Claude will use `chrome-devtools-mcp` to actually do those things. You approve each tool call the first time it runs.
+If Claude proposes a fix without having *observed* the bug in the browser via chrome-devtools-mcp, push back: "reproduce it first". This is the habit the workshop is building.
 
 ## The rule
 
-**For every bug you fix, add an entry to [`CHANGELOG.md`](./CHANGELOG.md).** Symptom, root cause, fix, how you found it. No exceptions. The changelog is the workshop deliverable — the working app is just the side effect.
+For every bug you fix in a challenge, add an entry to **that challenge's** `CHANGELOG.md`. Symptom, root cause, fix, which MCP tools caught it, and **be honest about whether you could have found it by reading alone**. The CHANGELOG is the workshop deliverable — the working app is the side effect.
 
-Do not:
-- Rewrite the whole app from scratch. The goal is to read and understand bad code, not avoid it.
-- Paste the source into Claude and ask "what's wrong with this?" without reproducing the bug in the browser first. Bugs you can't reproduce aren't bugs, they're guesses.
-- Skip changelog entries because a fix "was obvious". The obvious ones are the ones you'll need to explain in an interview.
+## Don'ts
 
-## Regenerating the slop
+- Don't rewrite `script.js` from scratch. Reading bad code and surgical-editing it is the skill.
+- Don't paste the whole file into Claude and say "what's wrong with this?" without first reproducing a specific symptom in the browser.
+- Don't skip CHANGELOG entries because a fix was "obvious". Obvious-in-hindsight ≠ obvious-during-debugging.
+- Don't touch `index.html` or `styles.css`. They are not the slop.
 
-If you finish early, or you want a different set of bugs to fight:
+## Regenerating slop
+
+Each challenge's `prompt.md` is the exact prompt used to generate its `script.js`. To re-roll a different set of bugs:
 
 ```sh
-ollama serve &                        # if it isn't already running
-ollama pull qwen2.5-coder:14b          # one-time, ~9 GB
-ollama run qwen2.5-coder:14b < prompts/app.md > tmp/out.md
-# Copy the single fenced code block in tmp/out.md into app/script.js.
-# Leave the model output exactly as-is — do not clean it up, do not pretty-print it.
-# That is cheating.
-```
+ollama serve &   # if it's not already running
 
-The HTML and CSS stay untouched — only `script.js` gets regenerated. Every regeneration produces different slop. Compare notes with a partner.
+# For whichever challenge you want fresh slop for:
+jq -n --rawfile prompt challenges/02-kanban/prompt.md \
+  '{model:"qwen2.5-coder:14b", prompt:$prompt, stream:false,
+    options:{num_ctx:16384, num_predict:-1}}' \
+  | curl -s http://localhost:11434/api/generate -d @- \
+  | jq -r .response > tmp/out.md
+
+# Paste the single code block from tmp/out.md into challenges/.../app/script.js.
+# Do NOT clean up the output. That's cheating.
+```
 
 ## Repo layout
 
 ```
 slop-fixer/
-├── README.md           # you are here
-├── CHANGELOG.md        # your log of fixes — fill this in
-├── .mcp.json           # chrome-devtools-mcp wiring for Claude Code
-├── prompts/
-│   └── app.md          # the single prompt used to generate the app
-└── app/                # the broken app — served as static files
-    ├── index.html      #   hand-written, trustworthy
-    ├── styles.css      #   hand-written, trustworthy
-    └── script.js       #   model-generated, unreviewed, intentionally untouched
+├── README.md                     # you are here
+├── .mcp.json                     # chrome-devtools-mcp for Claude Code
+├── .gitignore
+└── challenges/
+    ├── 01-particle-gravity/
+    │   ├── README.md
+    │   ├── CHANGELOG.md
+    │   ├── prompt.md
+    │   └── app/
+    │       ├── index.html        # hand-written
+    │       ├── styles.css        # hand-written
+    │       └── script.js         # model-generated — all bugs live here
+    ├── 02-kanban/                # same shape
+    └── 03-asteroids/             # same shape
 ```

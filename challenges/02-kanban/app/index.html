@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kanban</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top-bar">
+      <h1>Kanban</h1>
+      <div class="top-bar-actions">
+        <span id="card-count">0 cards</span>
+        <button id="clear-board" type="button">Clear board</button>
+      </div>
+    </header>
+
+    <main id="board">
+      <section class="column" data-column="todo">
+        <header class="column-header">
+          <h2>To do</h2>
+          <span class="column-count" data-count-for="todo">0</span>
+        </header>
+        <ul class="card-list" data-list-for="todo" aria-label="To do cards"></ul>
+        <button class="add-card-btn" data-add-for="todo" type="button">+ Add card</button>
+      </section>
+
+      <section class="column" data-column="doing">
+        <header class="column-header">
+          <h2>Doing</h2>
+          <span class="column-count" data-count-for="doing">0</span>
+        </header>
+        <ul class="card-list" data-list-for="doing" aria-label="Doing cards"></ul>
+        <button class="add-card-btn" data-add-for="doing" type="button">+ Add card</button>
+      </section>
+
+      <section class="column" data-column="done">
+        <header class="column-header">
+          <h2>Done</h2>
+          <span class="column-count" data-count-for="done">0</span>
+        </header>
+        <ul class="card-list" data-list-for="done" aria-label="Done cards"></ul>
+        <button class="add-card-btn" data-add-for="done" type="button">+ Add card</button>
+      </section>
+    </main>
+
+    <footer class="status-bar">
+      <span id="status-message" aria-live="polite">Ready.</span>
+      <span class="hint">
+        <kbd>↑↓</kbd> navigate
+        <kbd>Enter</kbd> edit
+        <kbd>Del</kbd> delete
+        <kbd>⌘←→</kbd> move column
+      </span>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

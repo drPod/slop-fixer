@@ -1,6 +1,6 @@
-# Changelog
+# Challenge 01 — Particle Gravity — Changelog
 
-Log every fix you make to the app here. One entry per bug. Don't skip any — the habit of writing this down is half the point of the workshop.
+Log every fix here. One entry per bug. Don't skip any — the habit of writing this down is half the point of the workshop.
 
 Entries go newest-first. Use the template below.
 

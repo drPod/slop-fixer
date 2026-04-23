@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Asteroids</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud" aria-live="polite">
+      <div class="hud-group">
+        <span class="hud-label">SCORE</span>
+        <span id="score" class="hud-value">0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">HI</span>
+        <span id="high-score" class="hud-value">0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">WAVE</span>
+        <span id="wave" class="hud-value">1</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">LIVES</span>
+        <span id="lives" class="hud-value">3</span>
+      </div>
+    </div>
+
+    <div id="start-screen" class="overlay">
+      <div class="overlay-inner">
+        <h1 class="title">ASTEROIDS</h1>
+        <p class="subtitle">qwen2.5-coder edition</p>
+        <div class="controls">
+          <div><kbd>←</kbd><kbd>→</kbd> rotate</div>
+          <div><kbd>↑</kbd> thrust</div>
+          <div><kbd>Space</kbd> fire</div>
+          <div><kbd>P</kbd> pause</div>
+          <div><kbd>M</kbd> mute</div>
+        </div>
+        <button id="start-btn" type="button">Start</button>
+      </div>
+    </div>
+
+    <div id="paused-screen" class="overlay hidden">
+      <div class="overlay-inner">
+        <h2 class="title">PAUSED</h2>
+        <p class="subtitle">Press <kbd>P</kbd> to resume</p>
+      </div>
+    </div>
+
+    <div id="game-over-screen" class="overlay hidden">
+      <div class="overlay-inner">
+        <h2 class="title">GAME OVER</h2>
+        <p class="subtitle">
+          Final score: <span id="final-score">0</span>
+        </p>
+        <p id="new-high" class="new-high hidden">New high score!</p>
+        <button id="restart-btn" type="button">Play again</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
